@@ -1,1 +1,73 @@
+import random
+import string
 
+# taking paragraph from user.
+paragraph = """
+Python programming is simple and powerful.
+Learning coding makes logic strong and creative.
+Practice daily to master skills easily.
+# """
+
+
+# Function to extract 5-letter words from a paragraph
+def extract_words(paragraph):
+    paragraph = paragraph.lower()
+    
+# for loop used for Remove punctuation.
+    for i in string.punctuation:
+        paragraph = paragraph.replace(i, "")
+    
+    words = paragraph.split()
+    
+# no fixed length
+    return list(set(words))
+
+
+# Function to check guess
+
+def check_guess(guess, secret):
+    result = ""
+    for i in range(len(secret)):
+        if guess[i] == secret[i]:
+            result += "\033[32m" + guess[i]  # Letter in correct position and word is correct. # Green
+        elif guess[i] in secret:
+            result += "\033[33m" + guess[i]   # Letter exists in the word But wrong position. # yellow
+        else:
+            result += "\033[0m" + guess[i]    # Letter is in normal. # white
+    return result + "\033[0m"
+
+
+# Main Wordle game
+def wordle_game(paragraph):
+    words = extract_words(paragraph)
+
+    if not words:
+        print("No valid 5-letter words found in the paragraph.")
+        return
+
+    secret_word = random.choice(words)
+    word_length = len(secret_word)
+    max_attempts = 6
+    attempts = 1
+
+    print("WELCOME TO PARAGRAPH WORDLE ")
+    print(f"Guess a {word_length} from the paragraph.")
+    print("You have 6 attempts.\n")
+
+    while attempts <= max_attempts:
+        guess = input(f"Attempt {attempts}: ").lower()
+
+        if len(guess) != word_length or guess not in words:
+            print(f"invalid guess. Enter {word_length} word from the paragraph.\n")
+            continue
+
+        if guess == secret_word:
+            print("\033[32mCongratulations! You guessed the word:", secret_word, "\033[0m")
+            return
+
+        print(check_guess(guess, secret_word))
+        print()
+        attempts += 1
+
+    print("Game Over! The correct word was:", secret_word)   
+wordle_game(paragraph)
